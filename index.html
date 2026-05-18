@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 13 – Clothes Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #1a5fa8;
+    --blue-light: #e8f1fb;
+    --green: #22c55e;
+    --red: #ef4444;
+    --gold: #f59e0b;
+    --bg: #f0f6ff;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+  }
+
+  header {
+    text-align: center;
+    background: var(--blue);
+    color: white;
+    border-radius: 18px;
+    padding: 18px 24px 14px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 20px rgba(26,95,168,0.25);
+  }
+
+  header .unit { font-size: 13px; font-weight: 700; opacity: 0.8; letter-spacing: 2px; text-transform: uppercase; }
+  header h1 { font-size: 22px; font-weight: 900; margin-top: 4px; }
+
+  #score-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: white; border-radius: 12px; padding: 10px 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    font-weight: 700; font-size: 14px;
+  }
+  #score-bar span { color: var(--muted); }
+  #score-bar .score-val { color: var(--blue); font-size: 18px; }
+
+  #progress-bar {
+    width: 100%; height: 8px; background: #e2e8f0;
+    border-radius: 99px; margin-bottom: 22px; overflow: hidden;
+  }
+  #progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--blue), #38bdf8);
+    border-radius: 99px;
+    transition: width 0.5s ease;
+  }
+
+  .quiz-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.09);
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .question-label {
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px;
+  }
+
+  .question-text {
+    font-size: 18px; font-weight: 800; margin-bottom: 18px; color: var(--text);
+  }
+
+  /* Emoji-based visual display */
+  .item-visual {
+    width: 100%;
+    border-radius: 14px;
+    background: var(--blue-light);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 18px 10px 12px;
+    margin-bottom: 20px;
+    min-height: 160px;
+    border: 2px solid #c7dff7;
+  }
+
+  .item-emoji { font-size: 80px; line-height: 1; }
+  .item-hint  { font-size: 12px; color: var(--muted); margin-top: 8px; font-weight: 600; }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .opt-btn {
+    background: var(--blue-light);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 14px 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--blue);
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: center;
+  }
+
+  .opt-btn:hover { background: #d0e8fb; border-color: var(--blue); transform: translateY(-2px); }
+  .opt-btn.correct { background: #dcfce7; border-color: var(--green); color: #16a34a; }
+  .opt-btn.wrong   { background: #fee2e2; border-color: var(--red);   color: #dc2626; }
+  .opt-btn:disabled { cursor: default; transform: none; }
+
+  .feedback {
+    text-align: center; font-size: 16px; font-weight: 800;
+    margin-top: 16px; min-height: 28px;
+    transition: opacity 0.3s;
+  }
+  .feedback.correct { color: var(--green); }
+  .feedback.wrong   { color: var(--red); }
+
+  #next-btn {
+    display: none;
+    margin: 18px auto 0;
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 36px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px; font-weight: 800;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.1s;
+  }
+  #next-btn:hover { background: #1450a0; transform: scale(1.04); }
+  #next-btn-wrap { text-align: center; }
+
+  /* Results screen */
+  #results {
+    display: none;
+    text-align: center;
+    max-width: 420px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 22px;
+    padding: 36px 28px;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.1);
+  }
+  #results .trophy { font-size: 72px; }
+  #results h2 { font-size: 26px; font-weight: 900; margin: 14px 0 6px; }
+  #results .final-score { font-size: 44px; font-weight: 900; color: var(--blue); }
+  #results .out-of { font-size: 16px; color: var(--muted); font-weight: 700; }
+  #results .grade-msg { margin: 16px 0 24px; font-size: 15px; color: var(--muted); font-weight: 600; }
+
+  #restart-btn {
+    background: var(--blue); color: white; border: none;
+    border-radius: 12px; padding: 14px 40px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px; font-weight: 800;
+    cursor: pointer;
+  }
+  #restart-btn:hover { background: #1450a0; }
+
+  .missed-list { text-align: left; margin-top: 20px; }
+  .missed-list h4 { font-size: 13px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+  .missed-item { display: flex; gap: 8px; align-items: center; padding: 6px 0; font-size: 14px; }
+  .missed-item .emoji { font-size: 22px; }
+  .missed-item .word { font-weight: 800; color: var(--blue); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="unit">Super Goal 1 · Unit 13</div>
+  <h1>What Are You Going To Wear?</h1>
+</header>
+
+<div id="score-bar">
+  <span>Score</span>
+  <span class="score-val" id="live-score">0 / 0</span>
+  <span id="q-counter">Q 1 / 14</span>
+</div>
+
+<div id="progress-bar"><div id="progress-fill" style="width:0%"></div></div>
+
+<div id="quiz-area">
+  <div class="quiz-card">
+    <div class="question-label">What is this?</div>
+    <div class="question-text" id="q-text">Choose the correct word for the picture.</div>
+    <div class="item-visual">
+      <div class="item-emoji" id="item-emoji">👔</div>
+      <div class="item-hint" id="item-hint"></div>
+    </div>
+    <div class="options-grid" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div id="next-btn-wrap"><button id="next-btn" onclick="nextQuestion()">Next ➜</button></div>
+  </div>
+</div>
+
+<div id="results">
+  <div class="trophy" id="trophy">🏆</div>
+  <h2>Quiz Complete!</h2>
+  <div class="final-score" id="final-score">0</div>
+  <div class="out-of" id="out-of">out of 14</div>
+  <div class="grade-msg" id="grade-msg"></div>
+  <button id="restart-btn" onclick="startQuiz()">Try Again 🔄</button>
+  <div class="missed-list" id="missed-list"></div>
+</div>
+
+<script>
+const ITEMS = [
+  { word: "tie",     emoji: "👔", hint: "Men wear this around their neck", opts: ["tie","shirt","belt","jacket"] },
+  { word: "shirt",   emoji: "👕", hint: "A top with buttons or collar",    opts: ["pants","shirt","blouse","suit"] },
+  { word: "suit",    emoji: "🕴️", hint: "Jacket + pants together",         opts: ["coat","jacket","suit","shorts"] },
+  { word: "jacket",  emoji: "🧥", hint: "Worn over a shirt, shorter coat", opts: ["jacket","coat","blouse","shirt"] },
+  { word: "pants",   emoji: "👖", hint: "Covers both legs, long",          opts: ["shorts","skirt","pants","boots"] },
+  { word: "shorts",  emoji: "🩳", hint: "Like pants but short",            opts: ["skirt","shorts","pants","dress"] },
+  { word: "boots",   emoji: "👢", hint: "Tall shoes covering ankles",      opts: ["shoes","boots","pants","jacket"] },
+  { word: "thobe",   emoji: "🧕", hint: "Long white Saudi dress for men",  opts: ["abaya","shirt","thobe","suit"] },
+  { word: "shomagh", emoji: "🧣", hint: "Red & white head cloth",          opts: ["tie","shomagh","turban","scarf"] },
+  { word: "blouse",  emoji: "👚", hint: "A light top for women",           opts: ["blouse","shirt","dress","coat"] },
+  { word: "dress",   emoji: "👗", hint: "One-piece outfit for women",      opts: ["skirt","dress","blouse","coat"] },
+  { word: "skirt",   emoji: "🪡", hint: "Covers the waist down, no legs",  opts: ["shorts","dress","skirt","pants"] },
+  { word: "coat",    emoji: "🧣", hint: "Long warm outer garment",         opts: ["jacket","coat","suit","blouse"] },
+  { word: "shoes",   emoji: "👟", hint: "Footwear for everyday use",       opts: ["boots","shoes","tie","pants"] },
+  { word: "abaya",   emoji: "🖤", hint: "Black full-length robe",          opts: ["dress","coat","abaya","blouse"] },
+];
+
+// Better emoji mapping
+const EMOJI_MAP = {
+  tie:"👔", shirt:"👕", suit:"🕴️", jacket:"🧥", pants:"👖",
+  shorts:"🩳", boots:"🥾", thobe:"🤍", shomagh:"🧣", blouse:"👚",
+  dress:"👗", skirt:"🩱", coat:"🧥", shoes:"👟", abaya:"🖤"
+};
+
+let questions = [];
+let current = 0;
+let score = 0;
+let missed = [];
+let answered = false;
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function startQuiz() {
+  questions = shuffle(ITEMS);
+  current = 0; score = 0; missed = [];
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'block';
+  updateScoreBar();
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const q = questions[current];
+  document.getElementById('item-emoji').textContent = EMOJI_MAP[q.word] || q.emoji;
+  document.getElementById('item-hint').textContent = q.hint;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('next-btn').style.display = 'none';
+
+  // Shuffle options
+  const opts = shuffle(q.opts);
+  const grid = document.getElementById('options');
+  grid.innerHTML = '';
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(opt, q.word);
+    grid.appendChild(btn);
+  });
+
+  updateScoreBar();
+  updateProgress();
+}
+
+function checkAnswer(chosen, correct) {
+  if (answered) return;
+  answered = true;
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correct) b.classList.add('correct');
+    if (b.textContent === chosen && chosen !== correct) b.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('feedback');
+  if (chosen === correct) {
+    score++;
+    fb.textContent = '✅ Correct! Well done!';
+    fb.className = 'feedback correct';
+  } else {
+    missed.push(questions[current]);
+    fb.textContent = `❌ It's "${correct}"`;
+    fb.className = 'feedback wrong';
+  }
+
+  updateScoreBar();
+  document.getElementById('next-btn').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResults();
+  } else {
+    showQuestion();
+  }
+}
+
+function updateScoreBar() {
+  document.getElementById('live-score').textContent = `${score} / ${current}`;
+  document.getElementById('q-counter').textContent = `Q ${Math.min(current+1, questions.length)} / ${questions.length}`;
+}
+
+function updateProgress() {
+  const pct = (current / questions.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function showResults() {
+  document.getElementById('quiz-area').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('final-score').textContent = score;
+  document.getElementById('out-of').textContent = `out of ${questions.length}`;
+  document.getElementById('progress-fill').style.width = '100%';
+
+  const pct = score / questions.length;
+  let trophy = '🏆', msg = '';
+  if (pct === 1)      { trophy = '🌟'; msg = 'Perfect score! Excellent work!'; }
+  else if (pct >= .8) { trophy = '🏆'; msg = 'Great job! Almost perfect!'; }
+  else if (pct >= .6) { trophy = '👍'; msg = 'Good effort! Keep practicing!'; }
+  else                { trophy = '📚'; msg = 'Keep studying – you can do it!'; }
+
+  document.getElementById('trophy').textContent = trophy;
+  document.getElementById('grade-msg').textContent = msg;
+
+  const missedDiv = document.getElementById('missed-list');
+  if (missed.length > 0) {
+    missedDiv.innerHTML = `<h4>Review these words:</h4>` +
+      missed.map(m => `<div class="missed-item"><span class="emoji">${EMOJI_MAP[m.word]||m.emoji}</span> <span class="word">${m.word}</span> — ${m.hint}</div>`).join('');
+  } else {
+    missedDiv.innerHTML = '';
+  }
+}
+
+startQuiz();
+</script>
+</body>
+</html>
